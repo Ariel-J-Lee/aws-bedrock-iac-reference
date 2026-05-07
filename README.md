@@ -39,10 +39,13 @@ A Bedrock-anchored AWS reference, expressed as Terraform IaC, that:
 git clone https://github.com/Ariel-J-Lee/aws-bedrock-iac-reference.git
 cd aws-bedrock-iac-reference
 
-# Toolchain (Linux x86_64 paths shown; mac/Windows analogous):
-# - Terraform 1.9.x from https://releases.hashicorp.com/terraform/
-# - tfsec 1.28.x from https://github.com/aquasecurity/tfsec/releases
-# - checkov via `pip install checkov`
+# Toolchain — install the EXACT versions pinned in plans/canonical/manifest.json
+# so the captured artifacts reproduce byte-for-byte (Linux x86_64 paths shown):
+# - Terraform 1.9.8     https://releases.hashicorp.com/terraform/1.9.8/
+# - tfsec 1.28.13       https://github.com/aquasecurity/tfsec/releases/tag/v1.28.13
+# - checkov 3.2.527     pip install checkov==3.2.527
+# Provider versions (AWS 5.100.0, random 3.8.1, archive 2.7.1) are pinned in
+# the committed terraform/.terraform.lock.hcl.
 
 make smoke         # file-structure + dry-run-artifact contract
 make validate      # terraform validate (Tier 3 floor)

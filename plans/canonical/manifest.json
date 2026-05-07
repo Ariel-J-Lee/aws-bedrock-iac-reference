@@ -109,8 +109,8 @@
     "no_resume_derived_figures": true,
     "no_customer_derived_workload_sizing": true,
     "all_numbers_from_public_aws_pricing": true,
-    "pricing_calculator_url_captured_in_docs_cost_estimate_md": true,
-    "note": "Cost numbers in docs/cost-estimate.md derive from the public AWS Pricing Calculator captured on 2026-05-07. Re-capture rule: refresh if the publication date is more than 90 days after the captured-at date."
+    "pricing_calculator_url_captured_in_docs_cost_estimate_md": false,
+    "note": "Cost numbers in docs/cost-estimate.md are computed from the public AWS Pricing Calculator's published price sheets captured on 2026-05-07. No public Pricing Calculator share URL is generated at v1; the per-line decomposition in docs/cost-estimate.md is the documented re-cost path. A future iteration may publish a single public Calculator URL. Re-capture rule: refresh if the publication date is more than 90 days after the captured-at date."
   },
   "evidence_capture": {
     "host_machine_aws_credentials_present": false,

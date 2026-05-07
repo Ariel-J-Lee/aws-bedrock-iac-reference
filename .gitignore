@@ -1,11 +1,15 @@
 # Terraform
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfvars
 plan.bin
 crash.log
+
+# .terraform.lock.hcl IS committed at v1: it pins exact provider
+# versions + content hashes so two reviewers running `make canonical`
+# against the same git SHA download identical provider bytes.
+# Documented in docs/evidence-tier.md.
 
 # Lambda build artifacts
 lambda_handler.zip

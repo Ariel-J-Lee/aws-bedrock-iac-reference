@@ -31,7 +31,7 @@ Workload assumption: small reference traffic — 100 Bedrock invocations / day w
 
 ## Pricing Calculator URL
 
-A public AWS Pricing Calculator URL has not been generated for this v1 estimate; the table above is a documented per-line decomposition that any reviewer can re-cost in the calculator using AWS's published price sheets. A future iteration that ships a single public Pricing Calculator URL would re-capture both the URL and a reference monthly date.
+**No public AWS Pricing Calculator share URL is generated at v1.** The table above is a documented per-line decomposition that any reviewer can re-cost in the calculator using AWS's published price sheets at `https://calculator.aws`. A future iteration may ship a single public Pricing Calculator share URL; until then, the per-line table is the authoritative reference. The `cost_table_public_safety_attestation.pricing_calculator_url_captured_in_docs_cost_estimate_md` field in [`../plans/canonical/manifest.json`](../plans/canonical/manifest.json) is `false` to match this state.
 
 ## Capture date
 

@@ -1,10 +1,10 @@
   timings
   ──────────────────────────────────────────
-  disk i/o             359.837µs
-  parsing              36.542385ms
-  adaptation           1.922918ms
-  checks               4.175232ms
-  total                43.000372ms
+  disk i/o             214.119µs
+  parsing              22.99933ms
+  adaptation           1.069285ms
+  checks               6.390135ms
+  total                30.672869ms
 
   counts
   ──────────────────────────────────────────

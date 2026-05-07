@@ -31,7 +31,24 @@ What this release does NOT include:
 
 ## Reproduction guarantee
 
-A reviewer with no prior context, on a 16 GB laptop with no AWS credentials configured, can clone this repo, install Terraform 1.9.x + tfsec 1.28.x + checkov 3.2.x, and run `make canonical` in <10 minutes wall-clock. Two reviewers running the same command against the same git SHA produce a byte-identical `manifest.json` (the `terraform plan` text output may differ on string formatting between Terraform patch versions; the resource count + plan hash should match).
+A reviewer with no prior context, on a 16 GB laptop with no AWS credentials configured, can clone this repo, install the **exact tool versions pinned in `plans/canonical/manifest.json`** (Terraform 1.9.8, tfsec 1.28.13, checkov 3.2.527), and run `make canonical` in <10 minutes wall-clock.
+
+The committed [`terraform/.terraform.lock.hcl`](../terraform/.terraform.lock.hcl) pins exact provider versions (AWS 5.100.0, random 3.8.1, archive 2.7.1) plus their content hashes; `terraform init` against the lockfile downloads the same provider bytes everywhere.
+
+What is guaranteed across two reviewers running the same git SHA with the pinned tool versions:
+
+- Identical resource count and module list in `plans/canonical/plan.txt`.
+- Identical `plan_hash_sha256` recorded in `plans/canonical/manifest.json`.
+- Identical scanner-summary counts (tfsec passed/ignored/severity buckets, checkov passed/failed/skipped) in `plans/canonical/{tfsec,checkov}.txt`.
+- Identical `aws_provider_version` / `terraform_version` / `tfsec_version` / `checkov_version` recorded in `plans/canonical/manifest.json`.
+
+What is NOT guaranteed and may legitimately differ between two reviewers:
+
+- The byte-level text of `plans/canonical/plan.txt` — Terraform's plan-rendering layout may shift across patch releases (e.g. 1.9.8 vs 1.9.9); the plan's content (resource set, attributes, plan hash) stays equal.
+- The byte-level text of `plans/canonical/{tfsec,checkov}.txt` if a reviewer runs a different scanner patch version than the one pinned in the manifest.
+- The exact tool-install path and any per-machine wrapper output.
+
+If you require true byte-identical artifact reproduction, install the manifest's exact pinned versions of every tool. The Tier-4 contract is "the IaC validates, plans, and scans cleanly against the documented placeholder profile, with the recorded counts" — not "every byte of the captured-text output regenerates identically across every supported tool patch version."
 
 ## Anti-claims (forbidden in this repo's surface at every version)
 
