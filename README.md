@@ -72,4 +72,4 @@ make canonical     # validate + plan + tfsec + checkov; refreshes plans/canonica
 - [`production-rag-eval-harness`](https://github.com/Ariel-J-Lee/production-rag-eval-harness) — retrieval-quality evaluation harness.
 - [`agent-runtime-observability`](https://github.com/Ariel-J-Lee/agent-runtime-observability) — governed agent runtime with traces, retries, policy gates, and failure-mode analysis.
 
-Cross-references are descriptive only; this repository does not deploy them or evaluate them, and is not the deployment home for any of them.
+Cross-references are descriptive only.
