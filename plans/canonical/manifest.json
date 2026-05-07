@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-05-07",
+  "evidence_tier": "tier_4_dry_run",
+  "terraform_version": "1.9.8",
+  "aws_provider_version": "5.100.0",
+  "tfsec_version": "1.28.13",
+  "checkov_version": "3.2.527",
+  "plan_resource_count": 50,
+  "plan_hash_sha256": "e05086014ec4ce7546e69cd2ffee1bdadb391ac825ac5662a13fc0560e6e09b4",
+  "modules_validated": [
+    "module.network",
+    "module.storage",
+    "module.observability",
+    "module.cost",
+    "module.bedrock",
+    "module.graph"
+  ],
+  "placeholder_profile": {
+    "aws_account_id": "012345678901",
+    "aws_access_key_id": "mock_access_key",
+    "aws_secret_access_key": "mock_secret_key",
+    "aws_region": "us-east-1",
+    "ec2_imds_disabled": true,
+    "skip_credentials_validation": true,
+    "skip_metadata_api_check": true,
+    "skip_requesting_account_id": true,
+    "note": "No AWS account interaction occurred during evidence capture. The provider was given fictitious credentials; the skip_* knobs short-circuit AWS-side calls. The plan resolves entirely in-process."
+  },
+  "backend": {
+    "type": "local",
+    "path": "./terraform.tfstate",
+    "note": "Local backend gitignored; no remote state at v1."
+  },
+  "composition_deviation": {
+    "chosen_pattern": "Pattern A — Bedrock + Neptune Serverless + S3 + RDS PostgreSQL (relational only)",
+    "ships_at_v1": ["Bedrock invocation IAM", "Bedrock Guardrails", "Lambda harness", "Neptune Serverless cluster"],
+    "deferred_to_v2_or_later": ["RDS PostgreSQL relational store", "Cross-region replication", "Multi-region or multi-AZ HA", "Custom model fine-tuning", "Step Functions orchestration"],
+    "explicitly_excluded": [
+      "Pinecone (any role)",
+      "OpenSearch (any role)",
+      "Aurora Serverless v2 + DynamoDB combination",
+      "ECS / Fargate workload host",
+      "FastAPI API surface",
+      "Pulumi / CDK as primary IaC tool"
+    ],
+    "note": "Pattern A satisfies the PACKET-013 / PACKET-017 composition deviation rule. The full forbidden private composition is not reproduced here."
+  },
+  "scanner_status": {
+    "tfsec": {
+      "passed": 37,
+      "ignored": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "suppressions": [
+        {
+          "rule_id": "aws-s3-enable-bucket-logging",
+          "location": "terraform/storage/main.tf — aws_s3_bucket.logs",
+          "rationale": "Self-logging the access-logs bucket would be circular; v1 contract is the data bucket has access logs, and the access-logs bucket is the terminal logging tier. Documented in docs/security-posture.md."
+        }
+      ]
+    },
+    "checkov": {
+      "passed": 128,
+      "failed": 0,
+      "skipped": 11,
+      "suppressions": [
+        {
+          "rule_id": "CKV_AWS_290",
+          "location": "terraform/bedrock/iam.tf — aws_iam_policy.lambda_boundary, aws_iam_role_policy.lambda_inline",
+          "rationale": "ec2:CreateNetworkInterface, ec2:DescribeNetworkInterfaces, xray:PutTraceSegments, xray:PutTelemetryRecords do not support resource-level permissions per AWS documentation; the Resource: \"*\" wildcard is the documented IAM pattern. The role principal is constrained to the Lambda service via the trust policy."
+        },
+        {
+          "rule_id": "CKV_AWS_355",
+          "location": "terraform/bedrock/iam.tf — same as CKV_AWS_290",
+          "rationale": "Same AWS API constraints. Documented in docs/security-posture.md."
+        },
+        {
+          "rule_id": "CKV_AWS_272",
+          "location": "terraform/bedrock/lambda.tf — aws_lambda_function.bedrock_invoker",
+          "rationale": "Lambda code-signing adds a signing profile + key management surface deferred to a future packet; the v1 reference Lambda is dry-run-only."
+        },
+        {
+          "rule_id": "CKV_AWS_116",
+          "location": "terraform/bedrock/lambda.tf — same",
+          "rationale": "DLQ adds an SQS queue + IAM grants out of scope for v1 reference; the Lambda is never invoked at v1."
+        },
+        {
+          "rule_id": "CKV_AWS_144",
+          "location": "terraform/storage/main.tf — aws_s3_bucket.this, aws_s3_bucket.logs",
+          "rationale": "Cross-region replication is on the ROADMAP.md v2 deferral list; single-region/multi-AZ is the v1 default."
+        },
+        {
+          "rule_id": "CKV2_AWS_5",
+          "location": "terraform/network/main.tf — aws_security_group.lambda",
+          "rationale": "The Lambda SG is attached via the bedrock module's aws_lambda_function.vpc_config block; checkov can't follow the cross-module reference."
+        },
+        {
+          "rule_id": "CKV2_AWS_62",
+          "location": "terraform/storage/main.tf — aws_s3_bucket.this, aws_s3_bucket.logs",
+          "rationale": "S3 event notifications are unused at v1 (no consumer pipeline). v2 adds them when downstream notification consumers ship."
+        }
+      ]
+    }
+  },
+  "cost_table_public_safety_attestation": {
+    "no_resume_derived_figures": true,
+    "no_customer_derived_workload_sizing": true,
+    "all_numbers_from_public_aws_pricing": true,
+    "pricing_calculator_url_captured_in_docs_cost_estimate_md": false,
+    "note": "Cost numbers in docs/cost-estimate.md are computed from the public AWS Pricing Calculator's published price sheets captured on 2026-05-07. No public Pricing Calculator share URL is generated at v1; the per-line decomposition in docs/cost-estimate.md is the documented re-cost path. A future iteration may publish a single public Calculator URL. Re-capture rule: refresh if the publication date is more than 90 days after the captured-at date."
+  },
+  "evidence_capture": {
+    "host_machine_aws_credentials_present": false,
+    "live_aws_call_count": 0,
+    "tier_5_or_6_claim": "anti-claim — never made by this repo at any version",
+    "deployment_status": "no live deployment of this code at any version of this repo"
+  }
+}

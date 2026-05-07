@@ -1,52 +1,24 @@
 # Terraform
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
-terraform.tfvars
-terraform.tfvars.json
+*.tfvars
+plan.bin
 crash.log
-crash.*.log
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
 
-# Python (for any scripts/ helpers)
+# .terraform.lock.hcl IS committed at v1: it pins exact provider
+# versions + content hashes so two reviewers running `make canonical`
+# against the same git SHA download identical provider bytes.
+# Documented in docs/evidence-tier.md.
+
+# Lambda build artifacts
+lambda_handler.zip
+**/lambda_handler.zip
+
+# Python (Lambda src)
 __pycache__/
 *.py[cod]
-*$py.class
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-
-# Virtual environments
-venv/
-.venv/
-env/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Build / packaging
-build/
-dist/
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Project-specific exclusions
-# Future: actual plan output is excluded; v0 ships only the README banner.
-plans/*/
-!plans/README.md
-
-# Secrets and AWS credentials
-.env
-.env.local
-.aws/
-*.pem
-*.key

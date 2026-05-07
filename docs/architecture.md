@@ -1,18 +1,60 @@
 # Architecture
 
-The v1 release ships a Bedrock-anchored AWS reference architecture as Terraform IaC. The architectural idea, in plain prose:
+This release ships a Bedrock-anchored AWS reference architecture as Terraform IaC. Six composed modules: `network`, `storage`, `observability`, `cost`, `bedrock`, and `graph`. The top-level `terraform/main.tf` orchestrates them.
 
-A Lambda function (deployed in private VPC subnets, with VPC endpoints to AWS services) invokes a Bedrock model on behalf of an upstream caller. The Lambda execution role is least-privilege, scoped to `bedrock:InvokeModel` over a stated model family plus the explicit AWS resources the function reads or writes. Outputs flow through a Bedrock managed feature for governance — Guardrails (recommended default for v1), Knowledge Bases, or Agents — before any tool call or downstream action. Storage is an S3 bucket with public-access-block enabled, server-side encryption using a customer-managed KMS key, and a TLS-only bucket policy. CloudWatch log groups carry retention; X-Ray tracing covers the Lambda + Bedrock invocation path. AWS Budgets enforces cost discipline; cost-allocation tags are applied across all resources.
+## Diagram
 
-If a graph-aware retrieval pattern is included, the v1 implementation picks one of the two compliant compositions documented in [`graph-context.md`](./graph-context.md): Pattern A (Bedrock + Neptune Serverless + S3 + RDS PostgreSQL relational only) or Pattern B (Bedrock + RDS PostgreSQL with Apache AGE + S3).
-
-## Diagram posture
-
-There is no diagram at v0. A diagram lands at v1 once Tier-4 dry-run evidence makes it accurate; a diagram before evidence risks misrepresenting the implementation.
+```
+                ┌──────────────────────────────────────────────────────────┐
+                │                     AWS Region (us-east-1)               │
+                │                                                          │
+   ┌──────┐     │   ┌──────────────────── VPC (private only) ───────────┐  │
+   │Caller│ ──▶ │   │                                                   │  │
+   └──────┘     │   │   ┌─Lambda───────┐                                │  │
+                │   │   │ - X-Ray      │ ──HTTPS──▶ ┌──────────────┐    │  │
+                │   │   │ - exec role  │            │ Bedrock      │    │  │
+                │   │   │ - boundary   │            │ Runtime VPCE │ ──▶│  │
+                │   │   │ - concurrency│            └──────────────┘    │  │
+                │   │   │   cap = 5    │                                │  │
+                │   │   └──────────────┘ ──────────▶ ┌──────────────┐   │  │
+                │   │                                │ Guardrails   │   │  │
+                │   │                                │ - filters    │   │  │
+                │   │                                │ - topics     │   │  │
+                │   │                                │ - PII        │   │  │
+                │   │                                └──────────────┘   │  │
+                │   │                                                   │  │
+                │   │   VPC endpoints (interface): Bedrock runtime,     │  │
+                │   │   KMS, CloudWatch Logs                            │  │
+                │   │   VPC endpoint (gateway):    S3                   │  │
+                │   │                                                   │  │
+                │   │                                ┌──────────────┐   │  │
+                │   │   ──────────────────────────▶  │ Neptune      │   │  │
+                │   │                                │ Serverless   │   │  │
+                │   │                                │ - audit log  │   │  │
+                │   │                                │ - 7d backup  │   │  │
+                │   │                                │ - KMS-encr   │   │  │
+                │   │                                └──────────────┘   │  │
+                │   └───────────────────────────────────────────────────┘  │
+                │                                                          │
+                │   ┌─S3─────────┐    ┌─S3 logs──────┐  ┌─CloudWatch──┐    │
+                │   │ KMS-encr   │ ──▶│ KMS-encr     │  │ Lambda logs │    │
+                │   │ TLS-only   │    │ TLS-only     │  │ Bedrock logs│    │
+                │   │ versioned  │    │ 365d expiry  │  │ VPC flow    │    │
+                │   │ public=blk │    │ public=blk   │  │ 365d ret    │    │
+                │   └────────────┘    └──────────────┘  └─────────────┘    │
+                │                                                          │
+                │   ┌─KMS──────────┐  ┌─AWS Budgets────────────┐           │
+                │   │ CMK rotation │  │ $50/mo ACTUAL @ 80%    │           │
+                │   │ explicit pol │  │       FORECASTED @ 100%│           │
+                │   └──────────────┘  └────────────────────────┘           │
+                └──────────────────────────────────────────────────────────┘
+```
 
 ## Composition discipline
 
-The v1 implementation deliberately avoids cloning any private cloud-architecture composition. Specifically, the v1 IaC does not combine Pinecone, OpenSearch, or Aurora Serverless v2 + DynamoDB persistence in the way the forbidden private composition does. Pulumi is not the primary IaC tool at v1 (Terraform is primary); ECS/Fargate is not the workload host at v1 (Lambda is primary at v1); FastAPI is not part of the v1 scope. See [`graph-context.md`](./graph-context.md) for the explicit composition deviation patterns.
+This release deliberately avoids cloning any private cloud-architecture composition. Specifically, this IaC does **not** combine Pinecone, OpenSearch, or Aurora Serverless v2 + DynamoDB persistence in the way the forbidden private composition does. Pulumi is not the primary IaC tool (Terraform is); ECS/Fargate is not the workload host (Lambda is); FastAPI is not part of the v1 scope. See [`graph-context.md`](./graph-context.md) for the explicit composition deviation block.
+
+The composition deviation rule + the chosen Pattern A (Bedrock + Neptune Serverless + S3 + RDS PostgreSQL relational only) is recorded in [`../plans/canonical/manifest.json#composition_deviation`](../plans/canonical/manifest.json).
 
 ## Out of scope
 
