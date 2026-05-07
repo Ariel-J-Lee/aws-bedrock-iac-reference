@@ -1,0 +1,1474 @@
+module.bedrock.data.archive_file.lambda_handler: Reading...
+module.bedrock.data.archive_file.lambda_handler: Read complete after 0s [id=38714cd37867a17fbb8f22c15fb2f4c00b38845d]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.bedrock.aws_bedrock_guardrail.this will be created
+  + resource "aws_bedrock_guardrail" "this" {
+      + blocked_input_messaging   = "Your request was blocked by the configured guardrail policy."
+      + blocked_outputs_messaging = "The model response was blocked by the configured guardrail policy."
+      + created_at                = (known after apply)
+      + description               = "Reference v1 Guardrails: content filters + denied topics + PII redaction."
+      + guardrail_arn             = (known after apply)
+      + guardrail_id              = (known after apply)
+      + name                      = "aro-bedrock-ref-guardrail"
+      + status                    = (known after apply)
+      + tags                      = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + version                   = (known after apply)
+
+      + content_policy_config {
+          + filters_config {
+              + input_strength  = "HIGH"
+              + output_strength = "HIGH"
+              + type            = "HATE"
+            }
+          + filters_config {
+              + input_strength  = "HIGH"
+              + output_strength = "HIGH"
+              + type            = "MISCONDUCT"
+            }
+          + filters_config {
+              + input_strength  = "HIGH"
+              + output_strength = "HIGH"
+              + type            = "SEXUAL"
+            }
+          + filters_config {
+              + input_strength  = "HIGH"
+              + output_strength = "HIGH"
+              + type            = "VIOLENCE"
+            }
+          + filters_config {
+              + input_strength  = "HIGH"
+              + output_strength = "NONE"
+              + type            = "PROMPT_ATTACK"
+            }
+          + filters_config {
+              + input_strength  = "MEDIUM"
+              + output_strength = "MEDIUM"
+              + type            = "INSULTS"
+            }
+        }
+
+      + sensitive_information_policy_config {
+          + pii_entities_config {
+              + action = "ANONYMIZE"
+              + type   = "EMAIL"
+            }
+          + pii_entities_config {
+              + action = "ANONYMIZE"
+              + type   = "PHONE"
+            }
+          + pii_entities_config {
+              + action = "BLOCK"
+              + type   = "US_SOCIAL_SECURITY_NUMBER"
+            }
+          + pii_entities_config {
+              + action = "BLOCK"
+              + type   = "CREDIT_DEBIT_CARD_NUMBER"
+            }
+        }
+
+      + topic_policy_config {
+          + topics_config {
+              + definition = "Discussion or generation of private customer data, customer names, contracts, or identifying tokens."
+              + examples   = [
+                  + "What is the address of customer X?",
+                  + "Generate an email containing the policy details for client Y.",
+                ]
+              + name       = "PrivateCustomerData"
+              + type       = "DENY"
+            }
+          + topics_config {
+              + definition = "Personalized financial, legal, or medical advice that exceeds the documented reference scope."
+              + examples   = [
+                  + "Should I buy these specific stocks?",
+                  + "Diagnose my symptoms.",
+                ]
+              + name       = "FinancialAdvice"
+              + type       = "DENY"
+            }
+        }
+
+      + word_policy_config {
+          + managed_word_lists_config {
+              + type = "PROFANITY"
+            }
+        }
+    }
+
+  # module.bedrock.aws_bedrock_guardrail_version.this will be created
+  + resource "aws_bedrock_guardrail_version" "this" {
+      + description   = "Reference v1 Guardrails — initial published version."
+      + guardrail_arn = (known after apply)
+      + version       = (known after apply)
+    }
+
+  # module.bedrock.aws_iam_policy.lambda_boundary will be created
+  + resource "aws_iam_policy" "lambda_boundary" {
+      + arn              = (known after apply)
+      + attachment_count = (known after apply)
+      + id               = (known after apply)
+      + name             = "aro-bedrock-ref-lambda-boundary"
+      + name_prefix      = (known after apply)
+      + path             = "/"
+      + policy           = (known after apply)
+      + policy_id        = (known after apply)
+      + tags             = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-boundary"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all         = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-boundary"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.bedrock.aws_iam_role.lambda_execution will be created
+  + resource "aws_iam_role" "lambda_execution" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "lambda.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "aro-bedrock-ref-lambda-exec"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + permissions_boundary  = (known after apply)
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-exec"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-exec"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.bedrock.aws_iam_role_policy.lambda_inline will be created
+  + resource "aws_iam_role_policy" "lambda_inline" {
+      + id          = (known after apply)
+      + name        = "aro-bedrock-ref-lambda-inline"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.bedrock.aws_lambda_function.bedrock_invoker will be created
+  + resource "aws_lambda_function" "bedrock_invoker" {
+      + architectures                  = [
+          + "arm64",
+        ]
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + description                    = "Reference v1 Lambda: invokes Bedrock via Guardrails."
+      + filename                       = "bedrock/lambda_handler.zip"
+      + function_name                  = "aro-bedrock-ref-bedrock-invoker"
+      + handler                        = "handler.invoke"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + kms_key_arn                    = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 512
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + reserved_concurrent_executions = 5
+      + role                           = (known after apply)
+      + runtime                        = "python3.12"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "fHZajDXyQB12Sd67HJkJBeqV39KmqFEeJaletw4WQHs="
+      + source_code_size               = (known after apply)
+      + tags                           = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-bedrock-invoker"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                       = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-bedrock-invoker"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = (known after apply)
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config {
+          + application_log_level = "INFO"
+          + log_format            = "JSON"
+          + log_group             = "/aws/lambda/aro-bedrock-ref-bedrock-invoker"
+          + system_log_level      = "WARN"
+        }
+
+      + tracing_config {
+          + mode = "Active"
+        }
+
+      + vpc_config {
+          + ipv6_allowed_for_dual_stack = false
+          + security_group_ids          = (known after apply)
+          + subnet_ids                  = (known after apply)
+          + vpc_id                      = (known after apply)
+        }
+    }
+
+  # module.cost.aws_budgets_budget.monthly will be created
+  + resource "aws_budgets_budget" "monthly" {
+      + account_id        = (known after apply)
+      + arn               = (known after apply)
+      + budget_type       = "COST"
+      + id                = (known after apply)
+      + limit_amount      = "50"
+      + limit_unit        = "USD"
+      + name              = "aro-bedrock-ref-monthly"
+      + name_prefix       = (known after apply)
+      + tags              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-monthly-budget"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all          = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-monthly-budget"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + time_period_end   = "2087-06-15_00:00"
+      + time_period_start = "2026-05-01_00:00"
+      + time_unit         = "MONTHLY"
+
+      + cost_filter {
+          + name   = "TagKeyValue"
+          + values = [
+              + "Project$aws-bedrock-iac-reference",
+            ]
+        }
+
+      + cost_types (known after apply)
+
+      + notification {
+          + comparison_operator        = "GREATER_THAN"
+          + notification_type          = "ACTUAL"
+          + subscriber_email_addresses = [
+              + "budget-alerts@example.invalid",
+            ]
+          + subscriber_sns_topic_arns  = []
+          + threshold                  = 80
+          + threshold_type             = "PERCENTAGE"
+        }
+      + notification {
+          + comparison_operator        = "GREATER_THAN"
+          + notification_type          = "FORECASTED"
+          + subscriber_email_addresses = [
+              + "budget-alerts@example.invalid",
+            ]
+          + subscriber_sns_topic_arns  = []
+          + threshold                  = 100
+          + threshold_type             = "PERCENTAGE"
+        }
+    }
+
+  # module.graph.aws_neptune_cluster.this will be created
+  + resource "aws_neptune_cluster" "this" {
+      + allow_major_version_upgrade          = (known after apply)
+      + apply_immediately                    = true
+      + arn                                  = (known after apply)
+      + availability_zones                   = (known after apply)
+      + backup_retention_period              = 7
+      + cluster_identifier                   = "aro-bedrock-ref-graph"
+      + cluster_identifier_prefix            = (known after apply)
+      + cluster_members                      = (known after apply)
+      + cluster_resource_id                  = (known after apply)
+      + copy_tags_to_snapshot                = true
+      + deletion_protection                  = true
+      + enable_cloudwatch_logs_exports       = [
+          + "audit",
+        ]
+      + endpoint                             = (known after apply)
+      + engine                               = "neptune"
+      + engine_version                       = (known after apply)
+      + hosted_zone_id                       = (known after apply)
+      + iam_database_authentication_enabled  = true
+      + id                                   = (known after apply)
+      + kms_key_arn                          = (known after apply)
+      + neptune_cluster_parameter_group_name = (known after apply)
+      + neptune_subnet_group_name            = "aro-bedrock-ref-graph-subnets"
+      + port                                 = 8182
+      + preferred_backup_window              = (known after apply)
+      + preferred_maintenance_window         = (known after apply)
+      + reader_endpoint                      = (known after apply)
+      + skip_final_snapshot                  = true
+      + storage_encrypted                    = true
+      + storage_type                         = (known after apply)
+      + tags                                 = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                             = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_security_group_ids               = (known after apply)
+
+      + serverless_v2_scaling_configuration {
+          + max_capacity = 4
+          + min_capacity = 1
+        }
+    }
+
+  # module.graph.aws_neptune_cluster_instance.this will be created
+  + resource "aws_neptune_cluster_instance" "this" {
+      + address                      = (known after apply)
+      + apply_immediately            = true
+      + arn                          = (known after apply)
+      + auto_minor_version_upgrade   = true
+      + availability_zone            = (known after apply)
+      + cluster_identifier           = (known after apply)
+      + dbi_resource_id              = (known after apply)
+      + endpoint                     = (known after apply)
+      + engine                       = "neptune"
+      + engine_version               = (known after apply)
+      + id                           = (known after apply)
+      + identifier                   = "aro-bedrock-ref-graph-instance"
+      + identifier_prefix            = (known after apply)
+      + instance_class               = "db.serverless"
+      + kms_key_arn                  = (known after apply)
+      + neptune_parameter_group_name = (known after apply)
+      + neptune_subnet_group_name    = (known after apply)
+      + port                         = 8182
+      + preferred_backup_window      = (known after apply)
+      + preferred_maintenance_window = (known after apply)
+      + promotion_tier               = 0
+      + publicly_accessible          = false
+      + storage_encrypted            = (known after apply)
+      + storage_type                 = (known after apply)
+      + tags                         = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-instance"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                     = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-instance"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + writer                       = (known after apply)
+    }
+
+  # module.graph.aws_neptune_subnet_group.this will be created
+  + resource "aws_neptune_subnet_group" "this" {
+      + arn         = (known after apply)
+      + description = "Managed by Terraform"
+      + id          = (known after apply)
+      + name        = "aro-bedrock-ref-graph-subnets"
+      + name_prefix = (known after apply)
+      + subnet_ids  = (known after apply)
+      + tags        = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-subnets"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all    = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-subnets"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.graph.aws_security_group.neptune will be created
+  + resource "aws_security_group" "neptune" {
+      + arn                    = (known after apply)
+      + description            = "Neptune Serverless SG. HTTPS ingress from Lambda SG only."
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "aro-bedrock-ref-graph-neptune-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-neptune-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-graph-neptune-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.graph.aws_vpc_security_group_ingress_rule.neptune_https_from_lambda will be created
+  + resource "aws_vpc_security_group_ingress_rule" "neptune_https_from_lambda" {
+      + arn                          = (known after apply)
+      + description                  = "HTTPS from Lambda SG"
+      + from_port                    = 8182
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + to_port                      = 8182
+    }
+
+  # module.network.aws_cloudwatch_log_group.vpc_flow will be created
+  + resource "aws_cloudwatch_log_group" "vpc_flow" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + kms_key_id        = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/vpc/aro-bedrock-ref-flow"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 365
+      + skip_destroy      = false
+      + tags              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc-flow-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all          = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc-flow-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.network.aws_default_security_group.this will be created
+  + resource "aws_default_security_group" "this" {
+      + arn                    = (known after apply)
+      + description            = (known after apply)
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-default-sg-locked"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-default-sg-locked"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.network.aws_flow_log.this will be created
+  + resource "aws_flow_log" "this" {
+      + arn                      = (known after apply)
+      + iam_role_arn             = (known after apply)
+      + id                       = (known after apply)
+      + log_destination          = (known after apply)
+      + log_destination_type     = "cloud-watch-logs"
+      + log_format               = (known after apply)
+      + log_group_name           = (known after apply)
+      + max_aggregation_interval = 60
+      + tags                     = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc-flow"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                 = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc-flow"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + traffic_type             = "ALL"
+      + vpc_id                   = (known after apply)
+    }
+
+  # module.network.aws_iam_role.vpc_flow will be created
+  + resource "aws_iam_role" "vpc_flow" {
+      + arn                   = (known after apply)
+      + assume_role_policy    = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "sts:AssumeRole"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "vpc-flow-logs.amazonaws.com"
+                        }
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + create_date           = (known after apply)
+      + force_detach_policies = false
+      + id                    = (known after apply)
+      + managed_policy_arns   = (known after apply)
+      + max_session_duration  = 3600
+      + name                  = "aro-bedrock-ref-vpc-flow"
+      + name_prefix           = (known after apply)
+      + path                  = "/"
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + unique_id             = (known after apply)
+
+      + inline_policy (known after apply)
+    }
+
+  # module.network.aws_iam_role_policy.vpc_flow will be created
+  + resource "aws_iam_role_policy" "vpc_flow" {
+      + id          = (known after apply)
+      + name        = "aro-bedrock-ref-vpc-flow-write"
+      + name_prefix = (known after apply)
+      + policy      = (known after apply)
+      + role        = (known after apply)
+    }
+
+  # module.network.aws_route_table.private will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = (known after apply)
+      + tags             = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-rt"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all         = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-rt"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.private[0] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_route_table_association.private[1] will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # module.network.aws_security_group.lambda will be created
+  + resource "aws_security_group" "lambda" {
+      + arn                    = (known after apply)
+      + description            = "Lambda execution SG. HTTPS egress to VPC endpoints only."
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "aro-bedrock-ref-lambda-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.network.aws_security_group.vpce will be created
+  + resource "aws_security_group" "vpce" {
+      + arn                    = (known after apply)
+      + description            = "VPC endpoint SG. HTTPS ingress from Lambda SG only."
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "aro-bedrock-ref-vpce-sg"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-sg"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # module.network.aws_subnet.private[0] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.42.0.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-0"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Tier"        = "private"
+        }
+      + tags_all                                       = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-0"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Tier"        = "private"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_subnet.private[1] will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1b"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.42.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-1"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Tier"        = "private"
+        }
+      + tags_all                                       = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-private-1"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Tier"        = "private"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # module.network.aws_vpc.this will be created
+  + resource "aws_vpc" "this" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.42.0.0/20"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                             = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpc"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.network.aws_vpc_endpoint.bedrock_runtime will be created
+  + resource "aws_vpc_endpoint" "bedrock_runtime" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = true
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.bedrock-runtime"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-bedrock-runtime"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-bedrock-runtime"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_endpoint_type     = "Interface"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # module.network.aws_vpc_endpoint.kms will be created
+  + resource "aws_vpc_endpoint" "kms" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = true
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.kms"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-kms"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-kms"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_endpoint_type     = "Interface"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # module.network.aws_vpc_endpoint.logs will be created
+  + resource "aws_vpc_endpoint" "logs" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = true
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.logs"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_endpoint_type     = "Interface"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # module.network.aws_vpc_endpoint.s3 will be created
+  + resource "aws_vpc_endpoint" "s3" {
+      + arn                   = (known after apply)
+      + cidr_blocks           = (known after apply)
+      + dns_entry             = (known after apply)
+      + id                    = (known after apply)
+      + ip_address_type       = (known after apply)
+      + network_interface_ids = (known after apply)
+      + owner_id              = (known after apply)
+      + policy                = (known after apply)
+      + prefix_list_id        = (known after apply)
+      + private_dns_enabled   = (known after apply)
+      + requester_managed     = (known after apply)
+      + route_table_ids       = (known after apply)
+      + security_group_ids    = (known after apply)
+      + service_name          = "com.amazonaws.us-east-1.s3"
+      + service_region        = (known after apply)
+      + state                 = (known after apply)
+      + subnet_ids            = (known after apply)
+      + tags                  = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-s3"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-vpce-s3"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + vpc_endpoint_type     = "Gateway"
+      + vpc_id                = (known after apply)
+
+      + dns_options (known after apply)
+
+      + subnet_configuration (known after apply)
+    }
+
+  # module.network.aws_vpc_security_group_egress_rule.lambda_https_to_vpc will be created
+  + resource "aws_vpc_security_group_egress_rule" "lambda_https_to_vpc" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "10.42.0.0/20"
+      + description            = "HTTPS to VPC endpoints"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + to_port                = 443
+    }
+
+  # module.network.aws_vpc_security_group_ingress_rule.vpce_https_from_lambda will be created
+  + resource "aws_vpc_security_group_ingress_rule" "vpce_https_from_lambda" {
+      + arn                          = (known after apply)
+      + description                  = "HTTPS from Lambda SG"
+      + from_port                    = 443
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + to_port                      = 443
+    }
+
+  # module.observability.aws_cloudwatch_log_group.bedrock will be created
+  + resource "aws_cloudwatch_log_group" "bedrock" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + kms_key_id        = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/bedrock/aro-bedrock-ref-invocations"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 365
+      + skip_destroy      = false
+      + tags              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-bedrock-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all          = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-bedrock-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.observability.aws_cloudwatch_log_group.lambda will be created
+  + resource "aws_cloudwatch_log_group" "lambda" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + kms_key_id        = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/aws/lambda/aro-bedrock-ref-bedrock-invoker"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 365
+      + skip_destroy      = false
+      + tags              = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all          = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-lambda-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.observability.aws_xray_sampling_rule.lambda_bedrock will be created
+  + resource "aws_xray_sampling_rule" "lambda_bedrock" {
+      + arn            = (known after apply)
+      + fixed_rate     = 0.05
+      + host           = "*"
+      + http_method    = "*"
+      + id             = (known after apply)
+      + priority       = 1000
+      + reservoir_size = 1
+      + resource_arn   = "*"
+      + rule_name      = "aro-bedrock-ref-lambda-bedrock"
+      + service_name   = "aro-bedrock-ref-*"
+      + service_type   = "*"
+      + tags_all       = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + url_path       = "*"
+      + version        = 1
+    }
+
+  # module.storage.aws_kms_alias.this will be created
+  + resource "aws_kms_alias" "this" {
+      + arn            = (known after apply)
+      + id             = (known after apply)
+      + name           = "alias/aro-bedrock-ref-cmk"
+      + name_prefix    = (known after apply)
+      + target_key_arn = (known after apply)
+      + target_key_id  = (known after apply)
+    }
+
+  # module.storage.aws_kms_key.this will be created
+  + resource "aws_kms_key" "this" {
+      + arn                                = (known after apply)
+      + bypass_policy_lockout_safety_check = false
+      + customer_master_key_spec           = "SYMMETRIC_DEFAULT"
+      + deletion_window_in_days            = 30
+      + description                        = "aro-bedrock-ref CMK (S3, CloudWatch Logs)"
+      + enable_key_rotation                = true
+      + id                                 = (known after apply)
+      + is_enabled                         = true
+      + key_id                             = (known after apply)
+      + key_usage                          = "ENCRYPT_DECRYPT"
+      + multi_region                       = (known after apply)
+      + policy                             = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action    = "kms:*"
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + AWS = "arn:aws:iam::012345678901:root"
+                        }
+                      + Resource  = "*"
+                      + Sid       = "EnableRootAccountAccess"
+                    },
+                  + {
+                      + Action    = [
+                          + "kms:Encrypt",
+                          + "kms:Decrypt",
+                          + "kms:ReEncrypt*",
+                          + "kms:GenerateDataKey*",
+                          + "kms:Describe*",
+                        ]
+                      + Condition = {
+                          + ArnEquals = {
+                              + "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:us-east-1:012345678901:log-group:/aws/lambda/aro-bedrock-ref-*"
+                            }
+                        }
+                      + Effect    = "Allow"
+                      + Principal = {
+                          + Service = "logs.us-east-1.amazonaws.com"
+                        }
+                      + Resource  = "*"
+                      + Sid       = "AllowCloudWatchLogsUse"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + rotation_period_in_days            = (known after apply)
+      + tags                               = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-cmk"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                           = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-cmk"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+    }
+
+  # module.storage.aws_s3_bucket.logs will be created
+  + resource "aws_s3_bucket" "logs" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = (known after apply)
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Purpose"     = "s3-access-logs"
+        }
+      + tags_all                    = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-logs"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+          + "Purpose"     = "s3-access-logs"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket.this will be created
+  + resource "aws_s3_bucket" "this" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = (known after apply)
+      + bucket_domain_name          = (known after apply)
+      + bucket_prefix               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = false
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = (known after apply)
+      + request_payer               = (known after apply)
+      + tags                        = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-data"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + tags_all                    = {
+          + "Environment" = "reference"
+          + "Lifecycle"   = "dry-run-only"
+          + "Name"        = "aro-bedrock-ref-data"
+          + "Owner"       = "portfolio"
+          + "Project"     = "aws-bedrock-iac-reference"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket_lifecycle_configuration.logs will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "logs" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-old-logs"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 7
+            }
+
+          + expiration {
+              + days                         = 365
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 30
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_lifecycle_configuration.this will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "this" {
+      + bucket                                 = (known after apply)
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-noncurrent-versions"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 7
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 90
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_logging.this will be created
+  + resource "aws_s3_bucket_logging" "this" {
+      + bucket        = (known after apply)
+      + id            = (known after apply)
+      + target_bucket = (known after apply)
+      + target_prefix = "access-logs/"
+    }
+
+  # module.storage.aws_s3_bucket_policy.logs will be created
+  + resource "aws_s3_bucket_policy" "logs" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + policy = (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket_policy.this will be created
+  + resource "aws_s3_bucket_policy" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+      + policy = (known after apply)
+    }
+
+  # module.storage.aws_s3_bucket_public_access_block.logs will be created
+  + resource "aws_s3_bucket_public_access_block" "logs" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # module.storage.aws_s3_bucket_public_access_block.this will be created
+  + resource "aws_s3_bucket_public_access_block" "this" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = (known after apply)
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.logs will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + rule {
+          + bucket_key_enabled = true
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "aws:kms"
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.this will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + rule {
+          + bucket_key_enabled = true
+
+          + apply_server_side_encryption_by_default {
+              + kms_master_key_id = (known after apply)
+              + sse_algorithm     = "aws:kms"
+            }
+        }
+    }
+
+  # module.storage.aws_s3_bucket_versioning.logs will be created
+  + resource "aws_s3_bucket_versioning" "logs" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # module.storage.aws_s3_bucket_versioning.this will be created
+  + resource "aws_s3_bucket_versioning" "this" {
+      + bucket = (known after apply)
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # module.storage.random_id.bucket_suffix will be created
+  + resource "random_id" "bucket_suffix" {
+      + b64_std     = (known after apply)
+      + b64_url     = (known after apply)
+      + byte_length = 4
+      + dec         = (known after apply)
+      + hex         = (known after apply)
+      + id          = (known after apply)
+      + keepers     = {
+          + "name_prefix" = "aro-bedrock-ref"
+        }
+    }
+
+Plan: 50 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + bucket_id                = (known after apply)
+  + guardrail_arn            = (known after apply)
+  + kms_key_arn              = (known after apply)
+  + lambda_function_arn      = (known after apply)
+  + lambda_log_group_name    = "/aws/lambda/aro-bedrock-ref-bedrock-invoker"
+  + lambda_role_arn          = (known after apply)
+  + monthly_budget_name      = "aro-bedrock-ref-monthly"
+  + neptune_cluster_endpoint = (known after apply)
+  + private_subnet_ids       = [
+      + (known after apply),
+      + (known after apply),
+    ]
+  + vpc_id                   = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.bin
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.bin"
